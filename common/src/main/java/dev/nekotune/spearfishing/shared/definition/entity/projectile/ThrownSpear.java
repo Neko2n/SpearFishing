@@ -11,13 +11,12 @@ import dev.nekotune.spearfishing.shared.logic.SpearBehavior;
 import dev.nekotune.spearfishing.shared.registry.ModSoundEvents;
 import dev.nekotune.spearfishing.shared.registry.ModTags;
 import dev.nekotune.spearfishing.shared.registry.content.ModEntityTypes;
-import dev.nekotune.spearfishing.shared.registry.content.ModItems;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -28,15 +27,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class ThrownSpear extends AbstractArrow implements ItemSupplier {
+public class ThrownSpear extends AbstractArrow {
 
     private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(ThrownSpear.class,
             EntityDataSerializers.BYTE);
@@ -61,14 +60,11 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
         this(ModEntityTypes.THROWN_SPEAR.get(), throwDamage, level, x, y, z, pickupItemStack);
     }
 
-    /**
-     * For subclasses that register their own entity type, so they are saved and
-     * synced to clients as themselves rather than as a plain spear.
-     */
     protected ThrownSpear(final EntityType<? extends ThrownSpear> entityType, final float throwDamage,
             final Level level, final double x, final double y, final double z,
             final ItemStack pickupItemStack) {
-        super(entityType, x, y, z, level, pickupItemStack, pickupItemStack);
+        super(entityType, x, y, z, level);
+        this.setPierceLevel((byte) EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, pickupItemStack));
         this.entityData.set(ID_LOYALTY, this.getLoyaltyFromItem(pickupItemStack));
         this.entityData.set(ID_FOIL, pickupItemStack.hasFoil());
         this.entityData.set(DATA_ITEM_STACK, pickupItemStack.copy());
@@ -76,11 +72,11 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
     }
 
     @Override
-    protected void defineSynchedData(final SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ID_LOYALTY, (byte) 0);
-        builder.define(ID_FOIL, false);
-        builder.define(DATA_ITEM_STACK, ItemStack.EMPTY);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ID_LOYALTY, (byte) 0);
+        this.entityData.define(ID_FOIL, false);
+        this.entityData.define(DATA_ITEM_STACK, ItemStack.EMPTY);
     }
 
     @Override
@@ -158,8 +154,8 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
         final Entity entity1 = this.getOwner();
         final DamageSource damagesource = this.damageSources().thrown(this,
                 (Entity) (entity1 == null ? this : entity1));
-        if (this.level() instanceof final ServerLevel serverlevel) {
-            f = EnchantmentHelper.modifyDamage(serverlevel, this.getWeaponItem(), entity, damagesource, f);
+        if (entity instanceof final LivingEntity living) {
+            f += EnchantmentHelper.getDamageBonus(this.getItem(), living.getMobType());
         }
 
         this.dealtDamage = true;
@@ -170,12 +166,11 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
-            if (this.level() instanceof final ServerLevel serverlevel1) {
-                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverlevel1, entity, damagesource,
-                        this.getWeaponItem());
-            }
             if (entity instanceof final LivingEntity livingentity) {
-                this.doKnockback(livingentity, damagesource);
+                if (entity1 instanceof final LivingEntity owner) {
+                    EnchantmentHelper.doPostHurtEffects(livingentity, owner);
+                    EnchantmentHelper.doPostDamageEffects(owner, livingentity);
+                }
                 this.doPostHurtEffects(livingentity);
             }
         }
@@ -202,27 +197,6 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
         }
     }
 
-    @Override
-    protected void hitBlockEnchantmentEffects(final ServerLevel level,
-            final BlockHitResult hitResult, final ItemStack stack) {
-        Vec3 vec3 = hitResult.getBlockPos().clampLocationWithin(hitResult.getLocation());
-        EnchantmentHelper.onHitBlock(
-                level,
-                stack,
-                this.getOwner() instanceof LivingEntity livingentity ? livingentity : null,
-                this,
-                null,
-                vec3,
-                level.getBlockState(hitResult.getBlockPos()),
-                p_348680_ -> this.kill());
-    }
-
-    @Override
-    public ItemStack getWeaponItem() {
-        return this.getPickupItemStackOrigin();
-    }
-
-    @Override
     public ItemStack getItem() {
         return this.entityData.get(DATA_ITEM_STACK);
     }
@@ -234,8 +208,8 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
     }
 
     @Override
-    protected ItemStack getDefaultPickupItem() {
-        return ModItems.WOODEN_SPEAR.get().getDefaultInstance();
+    protected ItemStack getPickupItem() {
+        return this.getItem().copy();
     }
 
     /**
@@ -254,21 +228,22 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
     @Override
     public void readAdditionalSaveData(final CompoundTag compound) {
         super.readAdditionalSaveData(compound);
+        if (compound.contains("Spear", Tag.TAG_COMPOUND)) {
+            this.entityData.set(DATA_ITEM_STACK, ItemStack.of(compound.getCompound("Spear")));
+        }
         this.dealtDamage = compound.getBoolean("DealtDamage");
-        this.entityData.set(ID_LOYALTY, this.getLoyaltyFromItem(this.getPickupItemStackOrigin()));
+        this.entityData.set(ID_LOYALTY, this.getLoyaltyFromItem(this.getItem()));
     }
 
     @Override
     public void addAdditionalSaveData(final CompoundTag compound) {
         super.addAdditionalSaveData(compound);
+        compound.put("Spear", this.getItem().save(new CompoundTag()));
         compound.putBoolean("DealtDamage", this.dealtDamage);
     }
 
     private byte getLoyaltyFromItem(final ItemStack stack) {
-        return this.level() instanceof ServerLevel serverlevel
-                ? (byte) Mth.clamp(EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverlevel, stack, this), 0,
-                        127)
-                : 0;
+        return (byte) Mth.clamp(EnchantmentHelper.getLoyalty(stack), 0, 127);
     }
 
     @Override

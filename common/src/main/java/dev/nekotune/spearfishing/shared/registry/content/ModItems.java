@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import dev.nekotune.spearfishing.SpearFishing;
-import dev.nekotune.spearfishing.shared.config.SpearFishingConfig;
 import dev.nekotune.spearfishing.shared.definition.item.tool.SpearItem;
 import dev.nekotune.spearfishing.platform.services.IRegistrationProvider;
 import net.minecraft.core.registries.Registries;
@@ -23,7 +22,7 @@ public final class ModItems {
 
     public static final class Properties {
         public static final Item.Properties WOODEN_SPEAR = new Item.Properties()
-                .durability(SpearFishingConfig.SPEAR_DURABILITY.get())
+                .durability(64)
                 .rarity(Rarity.COMMON);
     }
 

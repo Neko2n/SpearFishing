@@ -13,7 +13,6 @@ import dev.nekotune.spearfishing.shared.event.DropCapturingEntity;
 import dev.nekotune.spearfishing.shared.event.FabricLivingDropsEvent;
 import dev.nekotune.spearfishing.platform.FabricEventHelper;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -30,14 +29,13 @@ public abstract class LivingEntityMixin {
     protected int lastHurtByPlayerTime;
 
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
-    private void spearfishing$startCapturingDrops(final ServerLevel level, final DamageSource source,
-            final CallbackInfo ci) {
+    private void spearfishing$startCapturingDrops(final DamageSource source, final CallbackInfo ci) {
         ((DropCapturingEntity) this).spearfishing$setCapturedDrops(new ArrayList<>());
     }
 
     @Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
-    private void spearfishing$fireLivingDrops(final ServerLevel level, final DamageSource source,
-            final CallbackInfo ci) {
+    private void spearfishing$fireLivingDrops(final DamageSource source, final CallbackInfo ci) {
+        final LivingEntity self = (LivingEntity) (Object) this;
         final DropCapturingEntity capturing = (DropCapturingEntity) this;
         final List<ItemEntity> drops = capturing.spearfishing$getCapturedDrops();
         capturing.spearfishing$setCapturedDrops(null);
@@ -45,10 +43,10 @@ public abstract class LivingEntityMixin {
             return;
 
         final FabricLivingDropsEvent event = new FabricLivingDropsEvent(
-                (LivingEntity) (Object) this, source, drops, lastHurtByPlayerTime > 0);
+                self, source, drops, lastHurtByPlayerTime > 0);
         FabricEventHelper.LIVING_DROPS.invoker().onLivingDrops(event);
         if (!event.isCanceled()) {
-            event.getDrops().forEach(level::addFreshEntity);
+            event.getDrops().forEach(self.level()::addFreshEntity);
         }
     }
 }

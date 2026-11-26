@@ -1,5 +1,7 @@
 package dev.nekotune.spearfishing.client.logic;
 
+import java.util.Objects;
+
 import dev.nekotune.spearfishing.SpearFishing;
 import dev.nekotune.spearfishing.shared.definition.item.tool.SpearItem;
 
@@ -13,8 +15,8 @@ import net.minecraft.world.item.Item;
  */
 public final class RegisterItemProperties {
 
-    public static final ResourceLocation THROWING = ResourceLocation.fromNamespaceAndPath(SpearFishing.MOD_ID,
-            "throwing");
+    public static final ResourceLocation THROWING = Objects.requireNonNull(ResourceLocation
+            .tryBuild(SpearFishing.MOD_ID, "throwing"));
 
     public static void register(final Registrar registrar) {
         BuiltInRegistries.ITEM.entrySet().forEach(entry -> {

@@ -27,7 +27,7 @@ public class FabricRegistrationFactory implements IRegistrationProvider.Factory 
 
         @Override
         public <I extends T> Supplier<I> register(final String name, final Supplier<I> supplier) {
-            final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.modId, name);
+            final ResourceLocation id = new ResourceLocation(this.modId, name);
             final I value = supplier.get();
             Registry.registerForHolder(this.registry, id, value);
             return () -> value;

@@ -8,6 +8,7 @@ import dev.nekotune.spearfishing.mixin.EntitySpearMixin;
 import dev.nekotune.spearfishing.mixin.LivingEntitySpearMixin;
 import dev.nekotune.spearfishing.mixin.ProjectileSpearMixin;
 import dev.nekotune.spearfishing.platform.Services;
+import dev.nekotune.spearfishing.shared.definition.entity.projectile.ThrownSpear;
 import dev.nekotune.spearfishing.shared.config.SpearFishingConfig;
 import dev.nekotune.spearfishing.shared.event.LivingDropsEvent;
 import dev.nekotune.spearfishing.shared.registry.ModSoundEvents;
@@ -62,7 +63,7 @@ public final class SpearBehavior {
 
         // Spears automatically pick up drops of entities killed in melee,
         // helping collect fish more easily
-        if (direct instanceof final Player player && isSpear(source.getWeaponItem())) {
+        if (direct instanceof final Player player && isSpear(player.getMainHandItem())) {
             final Iterator<ItemEntity> it = event.getDrops().iterator();
             while (it.hasNext()) {
                 final ItemStack stack = it.next().getItem();
@@ -90,11 +91,7 @@ public final class SpearBehavior {
      * @return Whether the entity is a projectile with spear fishing behavior.
      */
     public static boolean isThrownSpear(final Entity entity) {
-        if (entity instanceof final Projectile projectile) {
-            final Optional<ItemStack> weaponItem = Optional.ofNullable(projectile.getWeaponItem());
-            return weaponItem.map(SpearBehavior::isSpear).orElse(false);
-        }
-        return false;
+        return entity instanceof final ThrownSpear spear && isSpear(spear.getItem());
     }
 
     /**
@@ -127,7 +124,7 @@ public final class SpearBehavior {
     public static boolean isSpearDamage(final DamageSource source) {
         final Entity direct = source.getDirectEntity();
         return isThrownSpear(direct)
-                || direct instanceof LivingEntity && isSpear(source.getWeaponItem());
+                || direct instanceof final LivingEntity living && isSpear(living.getMainHandItem());
     }
 
     /**

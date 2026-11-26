@@ -9,8 +9,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.spearfishing.shared.logic.SpearBehavior;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Lets thrown spears carry any number of skewered entities and items.
@@ -27,11 +25,10 @@ public abstract class EntitySpearMixin {
         }
     }
 
-    @Inject(method = "getPassengerAttachmentPoint", at = @At("HEAD"), cancellable = true)
-    private void spearfishing$skewerAtCenter(final Entity passenger, final EntityDimensions dimensions,
-            final float partialTick, final CallbackInfoReturnable<Vec3> cir) {
+    @Inject(method = "getPassengersRidingOffset", at = @At("HEAD"), cancellable = true)
+    private void spearfishing$skewerAtCenter(final CallbackInfoReturnable<Double> cir) {
         if (SpearBehavior.isThrownSpear((Entity) (Object) this)) {
-            cir.setReturnValue(Vec3.ZERO);
+            cir.setReturnValue(0.0D);
         }
     }
 

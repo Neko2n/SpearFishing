@@ -38,6 +38,6 @@ public class FabricEventHelper implements IEventHelper {
     public void addVillagerTrade(final VillagerProfession profession, final int level,
             final VillagerTrades.ItemListing listing) {
         TradeOfferHelper.registerVillagerOffers(profession, level,
-                (factories, rebalanced) -> factories.add(listing));
+                factories -> factories.add(listing));
     }
 }

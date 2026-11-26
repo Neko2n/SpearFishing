@@ -21,7 +21,6 @@ public final class ModEntityTypes {
         THROWN_SPEAR = register("thrown_spear",
             EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .eyeHeight(0.13F)
                     .clientTrackingRange(4)
                     .updateInterval(20));
     }

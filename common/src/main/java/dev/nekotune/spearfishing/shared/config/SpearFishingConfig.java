@@ -1,42 +1,22 @@
 package dev.nekotune.spearfishing.shared.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * Configs using NeoForge's config API
+ * Configs using Forge's config API (Forge Config API Port on Fabric)
  */
 public final class SpearFishingConfig {
 
-    /** Registered as {@code ModConfig.Type.STARTUP} */
-    public static final ModConfigSpec STARTUP_SPEC;
-
     /** Registered as {@code ModConfig.Type.COMMON} */
-    public static final ModConfigSpec SPEC;
+    public static final ForgeConfigSpec SPEC;
 
-    // Startup
-    public static final ModConfigSpec.IntValue SPEAR_DURABILITY;
-
-    // Common
-    public static final ModConfigSpec.DoubleValue SPEAR_PREY_DAMAGE_MULTIPLIER;
-    public static final ModConfigSpec.DoubleValue SPEAR_WATER_INERTIA;
-    public static final ModConfigSpec.BooleanValue SPEAR_QUICK_PICKUP;
-    public static final ModConfigSpec.BooleanValue FISHERMEN_SELL_SPEARS;
+    public static final ForgeConfigSpec.DoubleValue SPEAR_PREY_DAMAGE_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue SPEAR_WATER_INERTIA;
+    public static final ForgeConfigSpec.BooleanValue SPEAR_QUICK_PICKUP;
+    public static final ForgeConfigSpec.BooleanValue FISHERMEN_SELL_SPEARS;
 
     static {
-        final ModConfigSpec.Builder startup = new ModConfigSpec.Builder();
-
-        // Read when items are registered, which is before common configs load
-        SPEAR_DURABILITY = startup
-                .comment("Durability of spears.")
-                .translation("config.spearfishing.spear_durability")
-                .gameRestart()
-                .defineInRange("spear_durability", 64, 1, Integer.MAX_VALUE);
-
-        STARTUP_SPEC = startup.build();
-    }
-
-    static {
-        final ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        final ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
         SPEAR_PREY_DAMAGE_MULTIPLIER = builder
                 .comment("Multiplier applied to damage dealt to fish and squid.")

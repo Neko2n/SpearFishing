@@ -27,7 +27,7 @@ public final class BuildCreativeTabs {
         public final ResourceKey<CreativeModeTab> key;
 
         private Tabs(final String name) {
-            this.key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.withDefaultNamespace(name));
+            this.key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation(name));
         }
     }
 

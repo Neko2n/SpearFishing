@@ -20,7 +20,7 @@ public final class ModTags {
 
         private static TagKey<Item> create(final String name) {
             return TagKey.create(Registries.ITEM,
-                    ResourceLocation.fromNamespaceAndPath(SpearFishing.MOD_ID, name));
+                    new ResourceLocation(SpearFishing.MOD_ID, name));
         }
     }
 
@@ -33,7 +33,7 @@ public final class ModTags {
 
         private static TagKey<EntityType<?>> create(final String name) {
             return TagKey.create(Registries.ENTITY_TYPE,
-                    ResourceLocation.fromNamespaceAndPath(SpearFishing.MOD_ID, name));
+                    new ResourceLocation(SpearFishing.MOD_ID, name));
         }
     }
 }

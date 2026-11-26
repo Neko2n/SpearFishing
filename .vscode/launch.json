@@ -4,63 +4,72 @@
     {
       "type": "java",
       "request": "launch",
-      "name": "NeoForge Client (:neoforge)",
+      "name": "Forge Client (:forge)",
       "presentation": {
-        "group": "Mod Development - neoforge",
+        "group": "Mod Development - forge",
         "order": 0
       },
-      "projectName": "neoforge",
+      "projectName": "forge",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\clientRunProgramArgs.txt"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\clientRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\clientRunVmArgs.txt",
-        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\bin\\main"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\clientRunVmArgs.txt",
+        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
       ],
-      "cwd": "${workspaceFolder}\\neoforge\\run",
+      "cwd": "${workspaceFolder}\\forge\\run",
+      "env": {
+        "MOD_CLASSES": "spearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
+      },
       "console": "internalConsole",
       "shortenCommandLine": "none"
     },
     {
       "type": "java",
       "request": "launch",
-      "name": "NeoForge Data (:neoforge)",
+      "name": "Forge Data (:forge)",
       "presentation": {
-        "group": "Mod Development - neoforge",
+        "group": "Mod Development - forge",
         "order": 1
       },
-      "projectName": "neoforge",
+      "projectName": "forge",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\dataRunProgramArgs.txt"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\dataRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\dataRunVmArgs.txt",
-        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\bin\\main"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\dataRunVmArgs.txt",
+        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
       ],
-      "cwd": "${workspaceFolder}\\neoforge\\run",
+      "cwd": "${workspaceFolder}\\forge\\run",
+      "env": {
+        "MOD_CLASSES": "spearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
+      },
       "console": "internalConsole",
       "shortenCommandLine": "none"
     },
     {
       "type": "java",
       "request": "launch",
-      "name": "NeoForge Server (:neoforge)",
+      "name": "Forge Server (:forge)",
       "presentation": {
-        "group": "Mod Development - neoforge",
+        "group": "Mod Development - forge",
         "order": 2
       },
-      "projectName": "neoforge",
+      "projectName": "forge",
       "mainClass": "net.neoforged.devlaunch.Main",
       "args": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\serverRunProgramArgs.txt"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\serverRunProgramArgs.txt"
       ],
       "vmArgs": [
-        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\build\\moddev\\serverRunVmArgs.txt",
-        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\neoforge\\bin\\main"
+        "@C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\build\\moddev\\serverRunVmArgs.txt",
+        "-Dfml.modFolders\u003dspearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
       ],
-      "cwd": "${workspaceFolder}\\neoforge\\run",
+      "cwd": "${workspaceFolder}\\forge\\run",
+      "env": {
+        "MOD_CLASSES": "spearfishing%%C:\\Users\\nikoz\\OneDrive\\Documents\\Projects\\Minecraft Mods\\SpearFishing\\forge\\bin\\main"
+      },
       "console": "internalConsole",
       "shortenCommandLine": "none"
     }

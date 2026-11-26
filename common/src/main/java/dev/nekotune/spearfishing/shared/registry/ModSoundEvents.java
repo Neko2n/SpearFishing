@@ -23,7 +23,7 @@ public class ModSoundEvents {
     }
 
     private static Supplier<SoundEvent> register(final String name) {
-        final ResourceLocation location = ResourceLocation.fromNamespaceAndPath(SpearFishing.MOD_ID, name);
+        final ResourceLocation location = new ResourceLocation(SpearFishing.MOD_ID, name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(location));
     }
 
