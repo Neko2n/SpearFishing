@@ -82,13 +82,10 @@ public class ThrownSpear extends AbstractArrow {
     @Override
     public void tick() {
 
-        // Update loyalty recall state
-        if (this.inGroundTime > 4) {
-            this.dealtDamage = true;
-        }
+        // Loyalty recall
         final Entity entity = this.getOwner();
         final int i = this.entityData.get(ID_LOYALTY);
-        if (i > 0 && (this.dealtDamage || this.isNoPhysics()) && entity != null) {
+        if (i > 0 && this.shouldRecall() && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
@@ -113,6 +110,15 @@ public class ThrownSpear extends AbstractArrow {
         super.tick();
     }
 
+    protected boolean shouldRecall() {
+        if (this.isNoPhysics())
+            return true;
+        if (this.getPierceLevel() == 0 && this.dealtDamage) {
+            return true;
+        }
+        return this.inGroundTime > 4;
+    }
+
     private boolean isAcceptibleReturnOwner() {
         final Entity entity = this.getOwner();
         return entity == null || !entity.isAlive() ? false : !(entity instanceof ServerPlayer) || !entity.isSpectator();
@@ -135,7 +141,7 @@ public class ThrownSpear extends AbstractArrow {
     @Nullable
     @Override
     protected EntityHitResult findHitEntity(final Vec3 startVec, final Vec3 endVec) {
-        return this.dealtDamage ? null : super.findHitEntity(startVec, endVec);
+        return this.shouldRecall() ? null : super.findHitEntity(startVec, endVec);
     }
 
     /**
