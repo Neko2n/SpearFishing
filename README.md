@@ -84,8 +84,8 @@ Modrinth: https://modrinth.com/mod/spear-fishing
 
 CurseForge: https://curseforge.com/minecraft/mod/spear-fishing
 
-## AI Disclosure
+## Content Disclosure
 
-I used generative AI to assist with speeding up the coding process.
+I used AI to speed up the process of porting to multiloader & backporting to 1.20.1. The small amount of code that was written by AI was reviewed thoroughly.
 
-I could easily explain any part of the code--all architectural decisions were made deliberately. I don't cut corners.
+I am against the use of generative AI to replace human creativity and attention to detail. It is a tool for automating repetitive tasks, not a tool for automating your entire brain and personhood.
