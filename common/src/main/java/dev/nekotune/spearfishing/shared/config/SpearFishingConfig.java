@@ -14,23 +14,33 @@ public final class SpearFishingConfig {
     public static final ModConfigSpec SPEC;
 
     // Startup
-    public static final ModConfigSpec.IntValue SPEAR_DURABILITY;
+    public static final ModConfigSpec.IntValue WOODEN_SPEAR_DURABILITY;
+    public static final ModConfigSpec.IntValue HARPOON_DURABILITY;
 
     // Common
     public static final ModConfigSpec.DoubleValue SPEAR_PREY_DAMAGE_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue SPEAR_WATER_INERTIA;
     public static final ModConfigSpec.BooleanValue SPEAR_QUICK_PICKUP;
     public static final ModConfigSpec.BooleanValue FISHERMEN_SELL_SPEARS;
+    public static final ModConfigSpec.BooleanValue HARPOON_PHYSICS;
+    public static final ModConfigSpec.DoubleValue HARPOON_RETRACT_SPEED;
+    public static final ModConfigSpec.DoubleValue MAX_HARPOON_DISTANCE;
 
     static {
         final ModConfigSpec.Builder startup = new ModConfigSpec.Builder();
 
         // Read when items are registered, which is before common configs load
-        SPEAR_DURABILITY = startup
-                .comment("Durability of spears.")
-                .translation("config.spearfishing.spear_durability")
+        WOODEN_SPEAR_DURABILITY = startup
+                .comment("Durability of pikes.")
+                .translation("config.spearfishing.wooden_spear_durability")
                 .gameRestart()
-                .defineInRange("spear_durability", 64, 1, Integer.MAX_VALUE);
+                .defineInRange("wooden_spear_durability", 64, 1, Integer.MAX_VALUE);
+
+        HARPOON_DURABILITY = startup
+                .comment("Durability of harpoons.")
+                .translation("config.spearfishing.harpoon_durability")
+                .gameRestart()
+                .defineInRange("harpoon_durability", 250, 1, Integer.MAX_VALUE);
 
         STARTUP_SPEC = startup.build();
     }
@@ -60,6 +70,23 @@ public final class SpearFishingConfig {
                 .comment("Whether fisherman villagers offer spears as a trade.")
                 .translation("config.spearfishing.fishermen_sell_spears")
                 .define("fisherman_sells_spears", true);
+
+        HARPOON_PHYSICS = builder
+                .comment("Whether harpoons should collide with tiles while recalling.")
+                .translation("config.spearfishing.harpoon_physics")
+                .define("harpoon_physics", true);
+
+        HARPOON_RETRACT_SPEED = builder
+                .comment("How fast a harpoon should retract while crouching.",
+                        "0 = no retraction, 1 = loyalty I, 2 = loyalty II, ...")
+                .translation("config.spearfishing.harpoon_retract_speed")
+                .defineInRange("harpoon_retract_speed", 2D, 0.0D, Float.MAX_VALUE);
+
+        MAX_HARPOON_DISTANCE = builder
+                .comment("How far away from its owner a harpoon should be able to travel, in blocks.",
+                        "Set to 0 for no limit.")
+                .translation("config.spearfishing.max_harpoon_distance")
+                .defineInRange("max_harpoon_distance", 32D, 0.0D, Float.MAX_VALUE);
 
         SPEC = builder.build();
     }

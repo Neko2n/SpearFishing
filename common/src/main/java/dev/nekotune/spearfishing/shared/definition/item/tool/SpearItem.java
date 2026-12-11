@@ -1,7 +1,6 @@
 package dev.nekotune.spearfishing.shared.definition.item.tool;
 
 import dev.nekotune.spearfishing.shared.definition.entity.projectile.ThrownSpear;
-import dev.nekotune.spearfishing.shared.logic.SpearBehavior;
 import dev.nekotune.spearfishing.shared.registry.ModSoundEvents;
 
 import net.minecraft.core.BlockPos;
@@ -29,8 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Prey damage and quick drop pickup are handled by {@link SpearBehavior} for
- * every item in {@link dev.nekotune.spearfishing.shared.registry.ModTags.Items#SPEARS}.
+ * Weapon item that can be charged up and thrown as a projectile.
  */
 public class SpearItem extends TieredItem implements ProjectileItem {
     protected static final RandomSource random = RandomSource.create();
@@ -41,7 +39,7 @@ public class SpearItem extends TieredItem implements ProjectileItem {
             final float attackSpeed, final Properties properties) {
         super(tier, properties.attributes(
                 SpearItem.createAttributes(tier, attackDamageBonus, attackSpeed)));
-        throwDamage = attackDamageBonus + tier.getAttackDamageBonus() + 4.0f;
+        throwDamage = attackDamageBonus + tier.getAttackDamageBonus() + 2.0f;
     }
 
     protected static ItemAttributeModifiers createAttributes(final Tier tier,

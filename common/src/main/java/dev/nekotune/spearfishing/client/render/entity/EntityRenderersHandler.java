@@ -13,6 +13,7 @@ public final class EntityRenderersHandler {
 
     public static void register(final Registrar registrar) {
         registrar.register(ModEntityTypes.THROWN_SPEAR.get(), ThrownSpearRenderer::new);
+        registrar.register(ModEntityTypes.THROWN_HARPOON.get(), ThrownHarpoonRenderer::new);
     }
 
     /**

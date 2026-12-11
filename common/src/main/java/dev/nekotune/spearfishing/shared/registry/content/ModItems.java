@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import dev.nekotune.spearfishing.SpearFishing;
 import dev.nekotune.spearfishing.shared.config.SpearFishingConfig;
+import dev.nekotune.spearfishing.shared.definition.item.tool.HarpoonItem;
 import dev.nekotune.spearfishing.shared.definition.item.tool.SpearItem;
 import dev.nekotune.spearfishing.platform.services.IRegistrationProvider;
 import net.minecraft.core.registries.Registries;
@@ -20,10 +21,14 @@ public final class ModItems {
             SpearFishing.MOD_ID);
 
     public static final Supplier<SpearItem> WOODEN_SPEAR;
+    public static final Supplier<HarpoonItem> HARPOON;
 
     public static final class Properties {
         public static final Item.Properties WOODEN_SPEAR = new Item.Properties()
-                .durability(SpearFishingConfig.SPEAR_DURABILITY.get())
+                .durability(SpearFishingConfig.WOODEN_SPEAR_DURABILITY.get())
+                .rarity(Rarity.COMMON);
+        public static final Item.Properties HARPOON = new Item.Properties()
+                .durability(SpearFishingConfig.HARPOON_DURABILITY.get())
                 .rarity(Rarity.COMMON);
     }
 
@@ -31,6 +36,10 @@ public final class ModItems {
         WOODEN_SPEAR = new Builder<SpearItem>(
                 "wooden_spear",
                 () -> new SpearItem(Tiers.WOOD, 3, -3.2F, Properties.WOODEN_SPEAR))
+                .register();
+        HARPOON = new Builder<HarpoonItem>(
+                "harpoon",
+                () -> new HarpoonItem(Tiers.IRON, 3, -3.2F, Properties.HARPOON))
                 .register();
     }
 

@@ -47,6 +47,9 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
 
     private boolean dealtDamage;
     public int clientSideReturnSpearTickCount;
+    private Vec3 riderOffset = Vec3.ZERO;
+    private float riderYaw = 0f;
+
     public final Collection<Entity> hitEntities = new HashSet<>();
     private final float throwDamage;
 
@@ -83,13 +86,34 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
         builder.define(DATA_ITEM_STACK, ItemStack.EMPTY);
     }
 
+    protected boolean isFlying() {
+        if (this.isNoPhysics())
+            return false;
+        if (this.getVehicle() != null)
+            return false;
+        return this.inGroundTime <= 4;
+    }
+
     @Override
     public void tick() {
+        this.tickLoyalty();
+        final float xRot = this.getXRot();
+        super.tick();
+        final Entity vehicle = this.getVehicle();
+        if (vehicle != null) {
+            final float yaw = this.riderYaw - vehicle.getPreciseBodyRotation(1.0F);
+            this.setYRot(this.yRotO + Mth.wrapDegrees(yaw - this.yRotO));
+            this.setXRot(xRot);
+        }
+    }
 
-        // Loyalty recall
+    /**
+     * Loyalty recall logic
+     */
+    protected void tickLoyalty() {
         final Entity entity = this.getOwner();
-        final int i = this.entityData.get(ID_LOYALTY);
-        if (i > 0 && this.shouldRecall() && entity != null) {
+        final int loyaltyLevel = this.entityData.get(ID_LOYALTY);
+        if (loyaltyLevel > 0 && this.shouldLoyaltyRecall() && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
@@ -98,11 +122,11 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
             } else {
                 this.setNoPhysics(true);
                 final Vec3 vec3 = entity.getEyePosition().subtract(this.position());
-                this.setPosRaw(this.getX(), this.getY() + vec3.y * 0.015 * (double) i, this.getZ());
+                this.setPosRaw(this.getX(), this.getY() + vec3.y * 0.015 * (double) loyaltyLevel, this.getZ());
                 if (this.level().isClientSide) {
                     this.yOld = this.getY();
                 }
-                final double d0 = 0.05 * (double) i;
+                final double d0 = 0.05 * (double) loyaltyLevel;
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.95).add(vec3.normalize().scale(d0)));
                 if (this.clientSideReturnSpearTickCount == 0) {
                     this.playSound(SoundEvents.TRIDENT_RETURN, 10.0F, 1.0F);
@@ -110,17 +134,12 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
                 this.clientSideReturnSpearTickCount++;
             }
         }
-
-        super.tick();
     }
 
-    protected boolean shouldRecall() {
-        if (this.isNoPhysics())
+    protected boolean shouldLoyaltyRecall() {
+        if (this.getPierceLevel() == 0 && this.dealtDamage)
             return true;
-        if (this.getPierceLevel() == 0 && this.dealtDamage) {
-            return true;
-        }
-        return this.inGroundTime > 4;
+        return !this.isFlying();
     }
 
     private boolean isAcceptibleReturnOwner() {
@@ -145,7 +164,7 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
     @Nullable
     @Override
     protected EntityHitResult findHitEntity(final Vec3 startVec, final Vec3 endVec) {
-        return this.shouldRecall() ? null : super.findHitEntity(startVec, endVec);
+        return this.shouldLoyaltyRecall() ? null : super.findHitEntity(startVec, endVec);
     }
 
     /**
@@ -279,8 +298,8 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
 
     @Override
     public void tickDespawn() {
-        int i = this.entityData.get(ID_LOYALTY);
-        if (this.pickup != AbstractArrow.Pickup.ALLOWED || i <= 0) {
+        final int loyaltyLevel = this.entityData.get(ID_LOYALTY);
+        if (this.pickup != AbstractArrow.Pickup.ALLOWED || loyaltyLevel <= 0) {
             super.tickDespawn();
         }
     }
@@ -304,5 +323,27 @@ public class ThrownSpear extends AbstractArrow implements ItemSupplier {
     public void remove(final RemovalReason reason) {
         super.remove(reason);
         this.hitEntities.clear();
+    }
+
+    @Override
+    public boolean startRiding(final @Nullable Entity vehicle, final boolean force) {
+        final boolean success = super.startRiding(vehicle, force);
+        if (success) {
+            if (vehicle == null) {
+                this.riderOffset = Vec3.ZERO;
+                this.riderYaw = 0;
+            } else {
+                this.riderOffset = this.position().subtract(vehicle.position());
+                this.riderYaw = vehicle.getPreciseBodyRotation(1.0F);
+            }
+        }
+        return success;
+    }
+
+    @Override
+    public Vec3 getVehicleAttachmentPoint(final Entity vehicle) {
+        final float bodyYaw = vehicle.getPreciseBodyRotation(1.0F);
+        final Vec3 offset = this.riderOffset.yRot(-bodyYaw * Mth.DEG_TO_RAD);
+        return vehicle.getPassengerRidingPosition(this).subtract(vehicle.position().add(offset));
     }
 }

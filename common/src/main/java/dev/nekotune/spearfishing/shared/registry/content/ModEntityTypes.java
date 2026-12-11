@@ -3,6 +3,7 @@ package dev.nekotune.spearfishing.shared.registry.content;
 import java.util.function.Supplier;
 
 import dev.nekotune.spearfishing.SpearFishing;
+import dev.nekotune.spearfishing.shared.definition.entity.projectile.ThrownHarpoon;
 import dev.nekotune.spearfishing.shared.definition.entity.projectile.ThrownSpear;
 import dev.nekotune.spearfishing.platform.services.IRegistrationProvider;
 import net.minecraft.core.registries.Registries;
@@ -16,10 +17,17 @@ public final class ModEntityTypes {
             .get(Registries.ENTITY_TYPE, SpearFishing.MOD_ID);
 
     public static final Supplier<EntityType<ThrownSpear>> THROWN_SPEAR;
+    public static final Supplier<EntityType<ThrownHarpoon>> THROWN_HARPOON;
 
     static {
         THROWN_SPEAR = register("thrown_spear",
             EntityType.Builder.<ThrownSpear>of(ThrownSpear::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .eyeHeight(0.13F)
+                    .clientTrackingRange(4)
+                    .updateInterval(20));
+        THROWN_HARPOON = register("thrown_harpoon",
+            EntityType.Builder.<ThrownHarpoon>of(ThrownHarpoon::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .eyeHeight(0.13F)
                     .clientTrackingRange(4)
